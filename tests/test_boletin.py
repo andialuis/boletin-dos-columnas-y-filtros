@@ -22,6 +22,37 @@ class TestBoletinDosColumnas(unittest.TestCase):
         self.assertEqual(ab.promedio_numerico(["", "80", "N/A", "90"]), 85.0)
         self.assertEqual(ab.promedio_numerico(["", None]), 0.0)
 
+    def test_paridad_codigo_gs_con_python(self):
+        import json
+        import re
+        import subprocess
+
+        with open(os.path.join(ROOT, "Codigo.gs"), encoding="utf-8") as f:
+            gs_src = f.read()
+        m = re.search(r"function promedioNumerico_\(valores\)\s*\{.*?\n\}", gs_src, re.S)
+        self.assertIsNotNone(m, "No se encontró promedioNumerico_ en Codigo.gs")
+
+        casos = [
+            ["", "80", "N/A", "90"],
+            ["75,5", "84,5", ""],
+            ["", None],
+        ]
+        js_driver = (
+            m.group(0)
+            + "\nconst casos = "
+            + json.dumps(casos)
+            + ";\nconsole.log(JSON.stringify(casos.map(c => promedioNumerico_(c))));\n"
+        )
+        try:
+            proc = subprocess.run(["node", "-e", js_driver], text=True, capture_output=True)
+        except FileNotFoundError:
+            self.skipTest("Node.js no disponible")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        js_results = json.loads(proc.stdout.strip())
+        py_results = [ab.promedio_numerico(c) for c in casos]
+        self.assertEqual(js_results, py_results)
+        self.assertEqual(js_results, [85.0, 80.0, 0.0])
+
 
 if __name__ == "__main__":
     unittest.main()

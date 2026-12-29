@@ -20,6 +20,7 @@ Suite doble (**Google Apps Script + CLI Python offline + Ficha interactiva impri
      ```
 3. **`protocolo-cuatro-filtros.html`:**
    - Acta operativa imprimible (A4/Carta) con casillas de verificación por filtro, código anónimo de caso y exportación limpia `.json` sin almacenar datos en red.
+   - Demo en vivo (GitHub Pages): https://andialuis.github.io/boletin-dos-columnas-y-filtros/
 
 ## Pruebas unitarias locales
 
