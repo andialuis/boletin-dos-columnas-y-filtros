@@ -22,6 +22,15 @@ Suite doble (**Google Apps Script + CLI Python offline + Ficha interactiva impri
    - Acta operativa imprimible (A4/Carta) con casillas de verificación por filtro, código anónimo de caso y exportación limpia `.json` sin almacenar datos en red.
    - Demo en vivo (GitHub Pages): https://andialuis.github.io/boletin-dos-columnas-y-filtros/
 
+## Cómo adoptarlo en tu colegio en 3 pasos
+
+1. **Google Sheets (nube):** crea una hoja llamada `Registro` con las columnas de `ejemplo_semana2.csv`, pega [`Codigo.gs`](Codigo.gs) en *Extensiones → Apps Script* y recarga la hoja para usar el menú **Evaluación Viveza Criolla**.
+2. **Excel / CSV local (100 % offline):** exporta tu planilla en CSV (admite **UTF-8 con BOM**, delimitador `,` o `;` y decimales con coma o punto) y ajusta tu escala nacional con flags opcionales:
+   ```bash
+   python analizar_boletin.py ejemplo_semana2.csv --umbral-academico 51 --umbral-convivencia 70 --out alertas.csv
+   ```
+3. **Acta operativa imprimible:** abre https://andialuis.github.io/boletin-dos-columnas-y-filtros/ sin instalar nada.
+
 ## Pruebas unitarias locales
 
 ```bash

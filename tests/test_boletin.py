@@ -53,6 +53,29 @@ class TestBoletinDosColumnas(unittest.TestCase):
         self.assertEqual(js_results, py_results)
         self.assertEqual(js_results, [85.0, 80.0, 0.0])
 
+    def test_csv_utf8_bom_punto_y_coma(self):
+        import tempfile
+        contenido = (
+            "Codigo_Estudiante;Curso;Peaje_1;Peaje_2;Producto_Autentico;Convivencia_Puntualidad;Convivencia_Cuidado_Pares\n"
+            "EST-101;5to A;75,5;84,5;;90;92\n"
+        )
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8-sig", suffix=".csv", delete=False) as tmp:
+            tmp.write(contenido)
+            tmp_path = tmp.name
+        try:
+            filas = ab.procesar_csv(tmp_path)
+            self.assertEqual(len(filas), 1)
+            self.assertEqual(filas[0]["Codigo_Estudiante"], "EST-101")
+            self.assertEqual(filas[0]["Promedio_Academico_ColA"], 80.0)
+            self.assertEqual(filas[0]["Estado_Temprano"], "En ruta")
+        finally:
+            os.unlink(tmp_path)
+
+    def test_umbrales_personalizados(self):
+        filas = ab.procesar_csv(os.path.join(ROOT, "ejemplo_semana2.csv"), umbral_acad=51.0, umbral_conv=70.0)
+        estados = {f["Codigo_Estudiante"]: f["Estado_Temprano"] for f in filas}
+        self.assertEqual(estados["EST-002"], "En ruta")
+
 
 if __name__ == "__main__":
     unittest.main()
