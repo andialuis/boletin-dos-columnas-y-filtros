@@ -22,18 +22,23 @@ def promedio_numerico(valores):
     return sum(nums) / len(nums) if nums else 0.0
 
 
-def clasificar_estudiante(prom_acad, ind_conv):
-    if prom_acad < UMBRAL_ACADEMICO_MIN and ind_conv >= UMBRAL_CONVIVENCIA_MIN:
+def clasificar_estudiante(
+    prom_acad,
+    ind_conv,
+    umbral_acad=UMBRAL_ACADEMICO_MIN,
+    umbral_conv=UMBRAL_CONVIVENCIA_MIN,
+):
+    if prom_acad < umbral_acad and ind_conv >= umbral_conv:
         return (
             "ALERTA: Rezago silencioso",
             "Su buena conducta ocultaba dificultad académica. Activar DUA + nivelación de 5 min en clase.",
         )
-    if prom_acad >= UMBRAL_ACADEMICO_MIN and ind_conv < UMBRAL_CONVIVENCIA_MIN:
+    if prom_acad >= umbral_acad and ind_conv < umbral_conv:
         return (
             "ATENCIÓN: Convivencia (no bajar nota académica)",
             "No penalizar calificación del área. Conversación privada y pacto de acuerdos de aula.",
         )
-    if prom_acad < UMBRAL_ACADEMICO_MIN and ind_conv < UMBRAL_CONVIVENCIA_MIN:
+    if prom_acad < umbral_acad and ind_conv < umbral_conv:
         return (
             "PRIORIDAD ALTA: Activar Protocolo 4 Filtros",
             "Citación confidencial con familia, apoyos DUA inmediatos y seguimiento interdisciplinario.",
@@ -44,10 +49,23 @@ def clasificar_estudiante(prom_acad, ind_conv):
     )
 
 
-def procesar_csv(csv_path):
+def detectar_delimitador(primera_linea):
+    if ";" in primera_linea and "," not in primera_linea:
+        return ";"
+    return ","
+
+
+def procesar_csv(
+    csv_path,
+    umbral_acad=UMBRAL_ACADEMICO_MIN,
+    umbral_conv=UMBRAL_CONVIVENCIA_MIN,
+):
     resultados = []
-    with open(csv_path, encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
+    with open(csv_path, encoding="utf-8-sig", newline="") as f:
+        primera_linea = f.readline()
+        delim = detectar_delimitador(primera_linea)
+        f.seek(0)
+        reader = csv.DictReader(f, delimiter=delim)
         for row in reader:
             norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
             codigo = norm.get("codigo_estudiante") or norm.get("codigo") or ""
@@ -55,7 +73,12 @@ def procesar_csv(csv_path):
                 continue
             prom_acad = round(promedio_numerico([norm.get("peaje_1"), norm.get("peaje_2"), norm.get("producto_autentico")]), 1)
             ind_conv = round(promedio_numerico([norm.get("convivencia_puntualidad"), norm.get("convivencia_cuidado_pares")]), 1)
-            estado, accion = clasificar_estudiante(prom_acad, ind_conv)
+            estado, accion = clasificar_estudiante(
+                prom_acad,
+                ind_conv,
+                umbral_acad=umbral_acad,
+                umbral_conv=umbral_conv,
+            )
             resultados.append({
                 "Codigo_Estudiante": codigo,
                 "Curso": norm.get("curso", ""),
@@ -69,12 +92,28 @@ def procesar_csv(csv_path):
 
 def main():
     parser = argparse.ArgumentParser(description="Analiza planilla de boletín a dos columnas (Semana 2)")
-    parser.add_argument("csv_path", help="Ruta al archivo CSV de entrada")
+    parser.add_argument("csv_path", help="Ruta al archivo CSV de entrada (admite UTF-8/BOM y ',' o ';')")
     parser.add_argument("--out", help="Archivo CSV opcional de salida")
     parser.add_argument("--json", action="store_true", help="Imprime salida en formato JSON")
+    parser.add_argument(
+        "--umbral-academico",
+        type=float,
+        default=UMBRAL_ACADEMICO_MIN,
+        help=f"Nota mínima académica para estar en ruta (default: {UMBRAL_ACADEMICO_MIN})",
+    )
+    parser.add_argument(
+        "--umbral-convivencia",
+        type=float,
+        default=UMBRAL_CONVIVENCIA_MIN,
+        help=f"Índice mínimo de convivencia (default: {UMBRAL_CONVIVENCIA_MIN})",
+    )
     args = parser.parse_args()
 
-    filas = procesar_csv(args.csv_path)
+    filas = procesar_csv(
+        args.csv_path,
+        umbral_acad=args.umbral_academico,
+        umbral_conv=args.umbral_convivencia,
+    )
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=list(filas[0].keys()) if filas else [])

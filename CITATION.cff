@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Si utilizas esta suite de boletín a dos columnas y Protocolo de Cuatro Filtros en tu institución o investigación, cítala con los metadatos siguientes."
+type: software
+title: "Boletín a Dos Columnas y Protocolo de Cuatro Filtros"
+authors:
+  - family-names: "Andia Valverde"
+    given-names: "Luis Alfredo"
+    orcid: "https://orcid.org/0009-0000-7426-666X"
+version: "1.1.0"
+date-released: "2026-12-29"
+url: "https://github.com/andialuis/boletin-dos-columnas-y-filtros"
+repository-code: "https://github.com/andialuis/boletin-dos-columnas-y-filtros"
+license: MIT
+keywords:
+  - "evaluacion-formativa"
+  - "dua"
+  - "gestion-escolar"
+  - "google-apps-script"
+  - "python"
