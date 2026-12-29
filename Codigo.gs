@@ -156,7 +156,11 @@ function aplicarColoresEstado_(hoja, numFilas) {
 }
 
 function promedioNumerico_(valores) {
-  const nums = valores.map(Number).filter(n => !isNaN(n) && isFinite(n));
+  const nums = valores
+    .map(v => String(v === null || v === undefined ? "" : v).trim().replace(",", "."))
+    .filter(s => s !== "")
+    .map(Number)
+    .filter(n => !isNaN(n) && isFinite(n));
   if (nums.length === 0) return 0;
   return nums.reduce((acc, v) => acc + v, 0) / nums.length;
 }
