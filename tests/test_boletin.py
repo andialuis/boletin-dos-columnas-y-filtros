@@ -77,5 +77,51 @@ class TestBoletinDosColumnas(unittest.TestCase):
         self.assertEqual(estados["EST-002"], "En ruta")
 
 
+    def test_sanitizar_celda_formula_injection(self):
+        import json
+        import re
+        import subprocess
+
+        with open(os.path.join(ROOT, "Codigo.gs"), encoding="utf-8") as f:
+            gs_src = f.read()
+        m = re.search(r"function sanitizarCelda_\(valor\)\s*\{.*?\n\}", gs_src, re.S)
+        self.assertIsNotNone(m, "No se encontró sanitizarCelda_ en Codigo.gs")
+
+        casos = [
+            "=HYPERLINK(\"https://evil.example\",\"x\")",
+            "+cmd|' /C calc'!A0",
+            "-1+1",
+            "@SUM(1,2)",
+            "EST-001",
+            "5to A",
+            "  =1+1  ",
+            "",
+            None,
+        ]
+        esperado = [
+            "'=HYPERLINK(\"https://evil.example\",\"x\")",
+            "'+cmd|' /C calc'!A0",
+            "'-1+1",
+            "'@SUM(1,2)",
+            "EST-001",
+            "5to A",
+            "'=1+1",
+            "",
+            "",
+        ]
+        js_driver = (
+            m.group(0)
+            + "\nconst casos = "
+            + json.dumps(casos)
+            + ";\nconsole.log(JSON.stringify(casos.map(c => sanitizarCelda_(c))));\n"
+        )
+        try:
+            proc = subprocess.run(["node", "-e", js_driver], text=True, capture_output=True)
+        except FileNotFoundError:
+            self.skipTest("Node.js no disponible")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout.strip()), esperado)
+
+
 if __name__ == "__main__":
     unittest.main()
