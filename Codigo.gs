@@ -92,8 +92,8 @@ function generarAlertasSemana2() {
     }
 
     salida.push([
-      codigo,
-      curso,
+      sanitizarCelda_(codigo),
+      sanitizarCelda_(curso),
       Math.round(promAcad * 10) / 10,
       Math.round(indConv * 10) / 10,
       estado,
@@ -153,6 +153,11 @@ function aplicarColoresEstado_(hoja, numFilas) {
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo("En ruta").setBackground("#D1FAE5").setFontColor("#065F46").setRanges([rango]).build()
   ];
   hoja.setConditionalFormatRules(reglas);
+}
+
+function sanitizarCelda_(valor) {
+  const texto = String(valor === null || valor === undefined ? "" : valor).trim();
+  return /^[=+\-@\t\r]/.test(texto) ? "'" + texto : texto;
 }
 
 function promedioNumerico_(valores) {
