@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Verificar sintaxis de Codigo.gs
+        run: node --check < Codigo.gs
       - name: Ejecutar pruebas unitarias y paridad Codigo.gs/Python
         run: python -m unittest discover -s tests -v
       - name: Verificar salida CLI con ejemplo_semana2.csv

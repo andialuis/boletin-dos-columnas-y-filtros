@@ -10,77 +10,113 @@
     .sheet { max-width: 860px; margin: 0 auto; background: #FFF; padding: 1.6rem 1.8rem; border-radius: 12px; border: 1px solid #DDD5C7; }
     h1 { margin: 0 0 0.2rem; color: #0D1E36; font-size: 1.38rem; }
     .sub { color: #526071; font-size: 0.9rem; margin-bottom: 1rem; }
-    .meta-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
+    fieldset { border: none; padding: 0; margin: 0 0 1rem; }
+    legend.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .meta-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
     @media (max-width: 680px) { .meta-row { grid-template-columns: 1fr; } }
-    label.meta { font-size: 0.78rem; font-weight: 700; color: #526071; display: block; }
+    label.meta { font-size: 0.78rem; font-weight: 700; color: #526071; display: block; margin-bottom: 0.25rem; }
     input[type="text"], input[type="date"], textarea {
       width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #DDD5C7; border-radius: 6px; font-family: inherit; font-size: 0.88rem;
     }
-    .step { border-left: 4px solid #B93822; background: #FAF7F2; padding: 0.85rem 1rem; margin-bottom: 0.85rem; border-radius: 0 8px 8px 0; }
-    .step strong.title { color: #0D1E36; display: block; margin-bottom: 0.25rem; }
+    .step { border: none; border-left: 4px solid #B93822; background: #FAF7F2; padding: 0.85rem 1rem; margin-bottom: 0.85rem; border-radius: 0 8px 8px 0; }
+    .step legend.title { color: #0D1E36; font-weight: 700; margin-bottom: 0.25rem; padding: 0; float: left; width: 100%; }
+    .step p { margin: 0.25rem 0 0; clear: both; font-size: 0.92rem; }
     .check-item { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.45rem; font-size: 0.86rem; cursor: pointer; }
     .check-item input { margin-top: 0.25rem; }
-    .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .status-msg { font-size: 0.84rem; color: #065F46; font-weight: 600; }
     button { border: none; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.88rem; }
     .btn-navy { background: #0D1E36; color: #FFF; }
     .btn-terracotta { background: #B93822; color: #FFF; }
     .badge-priv { background: #FEF3C7; color: #78350F; padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.9rem; display: inline-block; }
+    .print-mirror { display: none; white-space: pre-wrap; word-break: break-word; border: 1px solid #DDD5C7; border-radius: 6px; padding: 0.5rem 0.6rem; min-height: 4rem; font-size: 0.88rem; }
     @media print {
       body { background: #FFF; padding: 0; }
       .sheet { border: none; padding: 0.5rem; }
       .toolbar { display: none; }
+      #caseNotes { display: none; }
+      .print-mirror { display: block; }
     }
   </style>
 </head>
 <body>
-  <div class="sheet">
+  <main class="sheet">
     <div class="toolbar">
-      <button type="button" class="btn-navy" onclick="window.print()">Imprimir acta / PDF (A4 o Carta)</button>
+      <button type="button" class="btn-navy" id="btnPrintActa">Imprimir acta / PDF (A4 o Carta)</button>
       <button type="button" class="btn-terracotta" id="btnExportActa">Exportar acta anónima (.json)</button>
+      <span id="statusMsg" class="status-msg" role="status" aria-live="polite"></span>
     </div>
     <h1>Protocolo Institucional de Cuatro Filtros</h1>
     <div class="sub">Para recibir informes externos y prevenir tanto la indefensión del estudiante como la exención automática (<em>Didáctica con Viveza Criolla</em>, Cap. II y Apéndice I).</div>
     <span class="badge-priv">Resguardo de confidencialidad (Ley 548 / normativa escolar): usa únicamente códigos internos; no subas nombres reales.</span>
 
-    <div class="meta-row">
-      <div><label class="meta" for="caseCode">Código anónimo de caso:</label><input id="caseCode" type="text" placeholder="Ej. CASO-2026-014" /></div>
+    <fieldset class="meta-row">
+      <legend class="sr-only">Identificación anónima del caso</legend>
+      <div><label class="meta" for="caseCode">Código anónimo de caso:</label><input id="caseCode" type="text" placeholder="Ej. CASO-2027-014" /></div>
       <div><label class="meta" for="caseLevel">Nivel / Grado:</label><input id="caseLevel" type="text" placeholder="Ej. 4.º Secundaria" /></div>
       <div><label class="meta" for="caseDate">Fecha de mesa técnica:</label><input id="caseDate" type="date" /></div>
-    </div>
+    </fieldset>
 
-    <div class="step">
-      <strong class="title">Filtro 1 · Acogida legal sin invadir competencias ni bajar la vara</strong>
-      Ningún maestro ni director diagnostica ni anula de palabra un certificado profesional en el pasillo. Se garantizan apoyos razonables para aprender sin regalar la nota ni exonerar acuerdos básicos.
+    <fieldset class="step">
+      <legend class="title">Filtro 1 · Acogida legal sin invadir competencias ni bajar la vara</legend>
+      <p>Ningún maestro ni director diagnostica ni anula de palabra un certificado profesional en el pasillo. Se garantizan apoyos razonables para aprender sin regalar la nota ni exonerar acuerdos básicos.</p>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f1_resguardo" /><span>Recepción formal bajo reserva y registro en carpeta confidencial del equipo psicopedagógico.</span></label>
-    </div>
+    </fieldset>
 
-    <div class="step">
-      <strong class="title">Filtro 2 · Triangulación interdisciplinaria lícita</strong>
-      Ante informes ambiguos o de cierre de trimestre, el equipo solicita diálogo funcional con el profesional emisor previa autorización escrita familiar.
+    <fieldset class="step">
+      <legend class="title">Filtro 2 · Triangulación interdisciplinaria lícita</legend>
+      <p>Ante informes ambiguos o de cierre de trimestre, el equipo solicita diálogo funcional con el profesional emisor previa autorización escrita familiar.</p>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f2_consent" /><span>Autorización escrita de padre/madre/tutor archivada para diálogo con especialista externo.</span></label>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f2_obs" /><span>Pauta de observación funcional en sala levantada por dos o más docentes.</span></label>
-    </div>
+    </fieldset>
 
-    <div class="step">
-      <strong class="title">Filtro 3 · Apoyos DUA desde el primer mes (sin esperar papeles tardíos)</strong>
-      Se activan ajustes pedagógicos concretos desde la semana de detección:
+    <fieldset class="step">
+      <legend class="title">Filtro 3 · Apoyos DUA desde el primer mes (sin esperar papeles tardíos)</legend>
+      <p>Se activan ajustes pedagógicos concretos desde la semana de detección:</p>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f3_consignas" /><span>Consignas fragmentadas en pasos numerados y ejemplo ancla visible.</span></label>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f3_oral" /><span>Opción de defensa oral breve de 90 segundos o apoyo visual en evaluación.</span></label>
-    </div>
+    </fieldset>
 
-    <div class="step">
-      <strong class="title">Filtro 4 · Corresponsabilidad familiar verificable</strong>
-      Sin culpabilizar ni reducir cuadros clínicos a descuido doméstico, escuela y familia revisan acuerdos básicos:
+    <fieldset class="step">
+      <legend class="title">Filtro 4 · Corresponsabilidad familiar verificable</legend>
+      <p>Sin culpabilizar ni reducir cuadros clínicos a descuido doméstico, escuela y familia revisan acuerdos básicos:</p>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f4_sueno" /><span>Acuerdo de horas de sueño y retiro de pantallas fuera del dormitorio nocturno.</span></label>
       <label class="check-item"><input type="checkbox" class="fchk" data-f="f4_rutina" /><span>Rutina breve de lectura acompañada y seguimiento quincenal pactado.</span></label>
-    </div>
+    </fieldset>
 
-    <div>
+    <fieldset>
       <label class="meta" for="caseNotes">Acuerdos concretos a revisar en 10 días hábiles (sin datos clínicos sensibles):</label>
       <textarea id="caseNotes" rows="3" placeholder="Ej. Iniciar peajes orales los lunes; reunión de seguimiento con coordinación el próximo viernes."></textarea>
-    </div>
-  </div>
+      <div id="caseNotesPrint" class="print-mirror" aria-hidden="true"></div>
+    </fieldset>
+  </main>
   <script>
+    const caseNotesEl = document.getElementById("caseNotes");
+    const caseNotesPrintEl = document.getElementById("caseNotesPrint");
+    const statusMsgEl = document.getElementById("statusMsg");
+
+    function syncPrintMirror() {
+      caseNotesPrintEl.textContent = caseNotesEl.value || "";
+    }
+    caseNotesEl.addEventListener("input", syncPrintMirror);
+    window.addEventListener("beforeprint", syncPrintMirror);
+    syncPrintMirror();
+
+    function sanitizeFilenamePart(raw) {
+      const cleaned = String(raw || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 60);
+      return cleaned || "protocolo";
+    }
+
+    document.getElementById("btnPrintActa").addEventListener("click", () => {
+      syncPrintMirror();
+      window.print();
+    });
+
     document.getElementById("btnExportActa").addEventListener("click", () => {
       const checks = {};
       document.querySelectorAll(".fchk").forEach(el => { checks[el.dataset.f] = el.checked; });
@@ -89,13 +125,18 @@
         nivel: document.getElementById("caseLevel").value.trim(),
         fecha: document.getElementById("caseDate").value,
         filtros: checks,
-        acuerdos_10_dias: document.getElementById("caseNotes").value.trim()
+        acuerdos_10_dias: caseNotesEl.value.trim()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = (payload.codigo_anonimo || "protocolo") + "_4_filtros.json";
+      a.href = url;
+      a.download = sanitizeFilenamePart(payload.codigo_anonimo) + "_4_filtros.json";
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      statusMsgEl.textContent = "Acta anónima descargada (" + a.download + ").";
     });
   </script>
 </body>
